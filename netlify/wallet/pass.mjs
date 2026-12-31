@@ -28,9 +28,9 @@ export function buildPass(ticket, origin, { cert, key }) {
       organizationName: "BailTrain",
       description: `One-way BailTrain ticket for ${ticket.name}`,
       logoText: "BailTrain",
-      backgroundColor: "rgb(215, 232, 249)",
-      foregroundColor: "rgb(0, 0, 0)",
-      labelColor: "rgb(52, 68, 76)",
+      backgroundColor: "rgb(255, 179, 206)",
+      foregroundColor: "rgb(10, 46, 38)",
+      labelColor: "rgb(52, 80, 74)",
     },
   );
 

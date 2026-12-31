@@ -1,10 +1,11 @@
 import { readTicket, ticketLink, ticketQuery } from "./ticket-data.js";
-import { drawBack, drawFront, loadFonts } from "./draw-ticket.js";
+import { drawBack, drawFront, drawStamp, loadFonts } from "./draw-ticket.js";
 
 const $ = (id) => document.getElementById(id);
 const ticket = readTicket(new URLSearchParams(location.search));
 const link = ticketLink(ticket, location.origin);
 const status = (text) => { $("status").textContent = text; };
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const onPhone = matchMedia("(pointer: coarse)").matches;
 
 const slug = ticket.name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "passenger";
@@ -22,14 +23,38 @@ async function show() {
   drawFront(canvas, ticket, link);
   const front = await toBlob(canvas);
   file = new File([front], fileName, { type: "image/png" });
-  $("front").src = URL.createObjectURL(front);
   $("front").alt = `BailTrain ticket ${ticket.number}. Name: ${ticket.name}. From: ${ticket.from}. To: ${ticket.to}. `
     + `Depart: ${ticket.depart}. Return: ${ticket.return}. Seat: ${ticket.seat}. Notes: ${ticket.notes || "N/A"}. Payment type: friendship.`;
   $("save").disabled = false;
 
   drawBack(canvas);
   $("back").src = URL.createObjectURL(await toBlob(canvas));
+
+  const stamped = URL.createObjectURL(front);
+  if (still) {
+    $("front").src = stamped;
+    $("card").classList.add("ready");
+    return;
+  }
+
+  // Print the ticket, then stamp it. The page ends up showing the finished
+  // picture, so pressing and holding it saves the same thing as the button.
+  drawFront(canvas, ticket, link, false);
+  $("front").src = URL.createObjectURL(await toBlob(canvas));
+  drawStamp(canvas);
+  $("stamp").src = URL.createObjectURL(await toBlob(canvas));
+  await Promise.all([$("front").decode(), $("stamp").decode()]);
+  $("card").classList.add("printing");
+  await finished($("card"));
+  $("stamp").hidden = false;
+  await finished($("stamp"));
+  $("front").src = stamped;
+  await $("front").decode();
+  $("stamp").hidden = true;
+  $("card").classList.replace("printing", "ready");
 }
+
+const finished = (element) => Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
 
 show().catch(() => status("The ticket could not be drawn. Reload the page to try again."));
 
@@ -64,12 +89,28 @@ $("send").addEventListener("click", async () => {
   }
 });
 
-$("flip").addEventListener("click", () => {
-  const showBack = $("back").hidden;
-  $("back").hidden = !showBack;
-  $("front").hidden = showBack;
+function flip() {
+  const showBack = $("card").classList.toggle("flipped");
+  $("front").setAttribute("aria-hidden", String(showBack));
+  $("back").setAttribute("aria-hidden", String(!showBack));
   $("flip").setAttribute("aria-pressed", String(showBack));
-});
+}
+$("flip").addEventListener("click", flip);
+$("card").addEventListener("click", flip);
+
+// The ticket leans toward the mouse
+if (!still && matchMedia("(hover: hover)").matches) {
+  const card = $("card");
+  card.addEventListener("pointermove", (event) => {
+    const box = card.parentElement.getBoundingClientRect();
+    card.style.setProperty("--lean-y", `${((event.clientX - box.left) / box.width - 0.5) * 14}deg`);
+    card.style.setProperty("--lean-x", `${(0.5 - (event.clientY - box.top) / box.height) * 10}deg`);
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.removeProperty("--lean-x");
+    card.style.removeProperty("--lean-y");
+  });
+}
 
 $("print").addEventListener("click", () => window.print());
 

@@ -3,7 +3,7 @@
 import qrcode from "./qrcode.js";
 
 const WIDTH = 1080, HEIGHT = 1720;
-const SKY = "#8FB3C5", PALE = "#D7E8F9", PAPER = "#FFFFFA", INK = "#000", STAMP = "#B3261E";
+const PAGE = "#0B5443", PALE = "#FFB3CE", PAPER = "#FFF4F8", INK = "#0A2E26", STAMP = "#C4122F";
 const BIG = 'Anton, Impact, "Arial Narrow", sans-serif';
 const SMALL = "Overpass, Arial, sans-serif";
 const L = 40, R = 1040, T = 40, B = 1680, TEAR = 1270;
@@ -17,7 +17,7 @@ function start(canvas) {
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const c = canvas.getContext("2d");
-  c.fillStyle = SKY;
+  c.fillStyle = PAGE;
   c.fillRect(0, 0, WIDTH, HEIGHT);
   c.textBaseline = "alphabetic";
   return c;
@@ -121,7 +121,7 @@ function edges(c) {
   rule(c, L + 34, TEAR, R - 30, TEAR);
   c.setLineDash([]);
   for (const [x, from, to] of [[L, -Math.PI / 2, Math.PI / 2], [R, Math.PI / 2, Math.PI * 1.5]]) {
-    c.fillStyle = SKY;
+    c.fillStyle = PAGE;
     c.beginPath();
     c.arc(x, TEAR, 26, 0, Math.PI * 2);
     c.fill();
@@ -131,7 +131,7 @@ function edges(c) {
   }
 }
 
-export function drawFront(canvas, ticket, link) {
+export function drawFront(canvas, ticket, link, stamped = true) {
   const c = start(canvas);
   const up = (text) => text.toUpperCase();
 
@@ -172,7 +172,7 @@ export function drawFront(canvas, ticket, link) {
   label(c, "This space has been", 258, 1130, 28);
   label(c, "intentionally left blank.", 258, 1166, 28);
   label(c, "unreadable text unreadable text unreadable text and on and on and on", 258, 1254, 11);
-  stamp(c, 806, 1176);
+  if (stamped) stamp(c, 806, 1176);
 
   label(c, "Name", 70, 1340);
   big(c, up(ticket.name), 70, 1420, 72, 560);
@@ -190,6 +190,13 @@ export function drawFront(canvas, ticket, link) {
   edges(c);
 }
 
+// The stamp by itself, so the page can bring it down on the ticket
+export function drawStamp(canvas) {
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  stamp(canvas.getContext("2d"), 806, 1176);
+}
+
 export function drawBack(canvas) {
   const c = start(canvas);
   box(c, L, T, 1000, B - T, PAPER);
@@ -200,7 +207,7 @@ export function drawBack(canvas) {
   c.translate(100, 1180);
   c.rotate(-Math.PI / 2);
   c.font = `400 36px ${SMALL}`;
-  c.fillStyle = "#757575";
+  c.fillStyle = "#5E6F69";
   c.fillText("Security Strip 900203940209402934", 0, 0);
   c.restore();
   edges(c);

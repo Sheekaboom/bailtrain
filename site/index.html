@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reserve Your Seat! - BailTrain</title>
 <meta name="description" content="Catch the train, so you don't have to hang. Free one-way tickets for friends who bail.">
-<meta name="theme-color" content="#8FB3C5">
+<meta name="theme-color" content="#0B5443">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
@@ -42,6 +42,21 @@
   <h1>All aboard the BailTrain!</h1>
   <p class="tagline"><span>Catch the train...</span> <span>So you don't have to hang</span></p>
 </header>
+
+<div class="railway" aria-hidden="true">
+  <svg class="train" viewBox="0 0 570 128" width="570" height="128">
+    <path d="M268 88h20" stroke="#0A2E26" stroke-width="8"/>
+    <path d="M16 18H262q8 0 8 8V102H8V26q0-8 8-8Z" fill="#FFD23F"/>
+    <path d="M294 18H476C520 18 552 58 562 84q6 18-10 18H286V26q0-8 8-8Z" fill="#FFD23F"/>
+    <path d="M8 80H270v10H8ZM286 80H560q4 6 3 10H286Z" fill="#D4202F"/>
+    <rect x="24" y="36" width="38" height="32" rx="5" fill="#FFB3CE"/><rect x="72" y="36" width="38" height="32" rx="5" fill="#FFB3CE"/><rect x="168" y="36" width="38" height="32" rx="5" fill="#FFB3CE"/><rect x="216" y="36" width="38" height="32" rx="5" fill="#FFB3CE"/><rect x="302" y="36" width="38" height="32" rx="5" fill="#FFB3CE"/><rect x="350" y="36" width="38" height="32" rx="5" fill="#FFB3CE"/><rect x="446" y="36" width="38" height="32" rx="5" fill="#FFB3CE"/>
+    <path d="M496 36q24 6 42 32H496Z" fill="#FFB3CE"/>
+    <path d="M122 32h34v70h-34ZM400 32h34v70h-34Z" fill="none" stroke="#0A2E26" stroke-width="3"/>
+    <g fill="#0A2E26"><path d="M32 68q0-12 11-12t11 12Z"/><circle cx="43" cy="49" r="7"/></g>
+    <path class="wave" d="M52 63L58 44" stroke="#0A2E26" stroke-width="5" stroke-linecap="round"/>
+    <g class="wheel" style="transform-origin:45px 112px"><circle cx="45" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M36 112h18M45 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:82px 112px"><circle cx="82" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M73 112h18M82 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:190px 112px"><circle cx="190" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M181 112h18M190 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:227px 112px"><circle cx="227" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M218 112h18M227 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:320px 112px"><circle cx="320" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M311 112h18M320 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:357px 112px"><circle cx="357" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M348 112h18M357 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:465px 112px"><circle cx="465" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M456 112h18M465 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g><g class="wheel" style="transform-origin:502px 112px"><circle cx="502" cy="112" r="13" fill="#0A2E26" stroke="#FFF4F8" stroke-width="3"/><path d="M493 112h18M502 103v18" stroke="#FFF4F8" stroke-width="2.5"/></g>
+  </svg>
+</div>
 
 <form class="ticket" action="/ticket/" method="GET">
   <div class="strip dates">

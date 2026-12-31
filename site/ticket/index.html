@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Ticket - BailTrain</title>
 <meta name="description" content="One way. No refunds. Do not share this with anyone or you may lose your seat on the train.">
-<meta name="theme-color" content="#8FB3C5">
+<meta name="theme-color" content="#0B5443">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
@@ -44,9 +44,12 @@
 </header>
 
 <div class="issued">
-  <figure>
-    <img id="front" class="face" width="1080" height="1720" alt="">
-    <img id="back" class="face" width="1080" height="1720" alt="The back of the ticket. It has been intentionally left blank." hidden>
+  <figure class="printer">
+    <div class="card" id="card">
+      <img id="front" class="face" width="1080" height="1720" alt="">
+      <img id="back" class="face" width="1080" height="1720" alt="The back of the ticket. It has been intentionally left blank." aria-hidden="true">
+      <img id="stamp" class="stamp" width="1080" height="1720" alt="" hidden>
+    </div>
   </figure>
 
   <div class="actions">

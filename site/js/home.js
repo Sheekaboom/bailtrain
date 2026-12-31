@@ -21,20 +21,46 @@ const excuses = [
 const date = document.getElementById("depart_date");
 if (!date.value) date.value = localDate();
 
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const notes = document.getElementById("notes");
 let last = -1;
 document.getElementById("suggest").addEventListener("click", () => {
   let pick;
   do pick = Math.floor(Math.random() * excuses.length); while (pick === last);
   last = pick;
-  notes.value = excuses[pick];
+  flap(excuses[pick]);
 });
+notes.addEventListener("input", () => { settle = null; });
 
-// Keep empty boxes out of the link
+// Letters flick over one by one, like a station departure board
+let settle = null;
+function flap(text) {
+  if (still) { notes.value = text; return; }
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const started = performance.now();
+  const mine = settle = () => { notes.value = text; settle = null; };
+  requestAnimationFrame(function step(now) {
+    if (settle !== mine) return;
+    const done = Math.floor(((now - started) / 700) * text.length);
+    if (done >= text.length) return mine();
+    notes.value = [...text].map((ch, i) => (i < done || ch === " " ? ch : letters[Math.floor(Math.random() * 26)])).join("");
+    requestAnimationFrame(step);
+  });
+}
+
 const form = document.querySelector("form");
-form.addEventListener("submit", () => {
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (document.body.classList.contains("departing")) return;
+  settle?.();
+  // Keep empty boxes out of the link
   for (const field of form.elements) if (field.name && !field.value.trim()) field.disabled = true;
+  if (still) return form.submit();
+  // Tear off the stub and let the train go first
+  document.body.classList.add("departing");
+  setTimeout(() => form.submit(), 750);
 });
 window.addEventListener("pageshow", () => {
+  document.body.classList.remove("departing");
   for (const field of form.elements) field.disabled = false;
 });
