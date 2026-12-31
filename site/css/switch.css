@@ -2,12 +2,12 @@
   display: flex;
   width: max-content;
   margin: 1rem 1.25rem 0 auto;
-  border: 2px solid var(--ink, #000);
+  border: 2px solid #000;
   font: 700 1rem/1.2 Overpass, Arial, sans-serif;
 }
-.switch a { padding: .7rem .9rem; background: var(--paper, #FFFFFA); color: var(--ink, #000); text-decoration: none; }
+.switch a { padding: .7rem .9rem; background: #FFFFFA; color: #000; text-decoration: none; }
 .switch a { transition: background-color .15s; }
-.switch a[aria-current] { background: var(--ink, #000); color: var(--paper, #FFFFFA); }
-.switch a:hover:not([aria-current]) { background: var(--pale, #D7E8F9); }
-.switch a:focus-visible { outline: 3px solid var(--signal, #000); outline-offset: 3px; }
+.switch a[aria-current] { background: #000; color: #FFFFFA; }
+.switch a:hover:not([aria-current]) { background: #D7E8F9; }
+.switch a:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
 @media print { .switch { display: none; } }

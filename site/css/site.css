@@ -4,12 +4,11 @@
 @font-face { font-family: Overpass; src: url(/fonts/overpass-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
-  --page: #0B5443;
-  --pale: #FFB3CE;
-  --paper: #FFF4F8;
-  --ink: #0A2E26;
-  --signal: #FFD23F;
-  --placeholder: #5E6F69;
+  --page: #8FB3C5;
+  --pale: #D7E8F9;
+  --paper: #FFFFFA;
+  --ink: #000;
+  --placeholder: #5D6A70;
   --big: Anton, Impact, "Arial Narrow", sans-serif;
   --line: 2px solid var(--ink);
   --go: cubic-bezier(.6, 0, .9, .4);
@@ -22,7 +21,7 @@
 body {
   margin: 0;
   background: var(--page);
-  color: var(--paper);
+  color: var(--ink);
   overflow-x: clip;
   font: 1.0625rem/1.45 Overpass, Arial, sans-serif;
 }
@@ -39,13 +38,13 @@ h1 {
   text-wrap: balance;
 }
 
+.intro { position: relative; z-index: 1; }
 .intro p { margin: .75rem 0 0; max-width: 34ch; font-size: 1.25rem; }
 .intro .tagline { font: italic 1.5rem/1.3 Georgia, serif; }
 .tagline span { display: block; }
 .tagline span + span { padding-left: 1.5em; }
 
-:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
-.ticket :focus-visible { outline-color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 button, .button {
   display: block;
@@ -53,8 +52,8 @@ button, .button {
   padding: .8rem 1rem;
   border: var(--line);
   border-radius: 0;
-  background: var(--signal);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   font: 400 1.375rem/1.25 var(--big);
   letter-spacing: .01em;
   text-align: center;
@@ -62,7 +61,7 @@ button, .button {
   cursor: pointer;
   transition: background-color .15s, scale .2s var(--stop);
 }
-button:hover, .button:hover { background: #FFE27F; }
+button:hover, .button:hover { background: #26343B; }
 button:active, .button:active { scale: .97; }
 button:disabled { opacity: .5; cursor: default; }
 button.second { background: var(--paper); color: var(--ink); }
@@ -85,7 +84,7 @@ button.plain {
 .ticket > * + * { border-top: var(--line); }
 .strip { background: var(--pale); }
 .ticket label { display: block; }
-.ticket small { font-size: .9375rem; color: #34504A; }
+.ticket small { font-size: .9375rem; color: #34444C; }
 .ticket small::before { content: "("; }
 .ticket small::after { content: ")"; }
 
@@ -134,33 +133,22 @@ button.plain {
 .stub::before { left: -2px; border-left: 0; border-radius: 0 13px 13px 0; }
 .stub::after { right: -2px; border-right: 0; border-radius: 13px 0 0 13px; }
 
-/* The train waits in the station and leaves when a ticket is bought */
-.railway { position: relative; margin: 1.5rem -1.25rem 0; height: 5.75rem; overflow: clip; }
-.railway::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 9px;
-  border-top: 3px solid var(--paper);
-  background: repeating-linear-gradient(90deg, var(--paper) 0 10px, transparent 10px 30px) 0 0 / auto 6px;
-}
-.train { position: absolute; left: 1.25rem; bottom: 8px; width: 21rem; height: auto; overflow: visible; animation: arrive 1.8s var(--stop) both; }
-.wheel { animation: roll 1.8s var(--stop) both; }
-.wave { transform-origin: 52px 63px; animation: wave .5s 1.5s ease-in-out 6 alternate; }
-.departing .train { animation: leave .75s var(--go) forwards; }
-.departing .wheel { animation: roll .75s var(--go) forwards; }
+/* The end of the line */
+.railway { margin: 1rem -1.25rem 0; }
+#crash { display: block; width: 100%; height: 30rem; margin-top: -11rem; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#crash.over { cursor: grab; }
+#crash.holding { cursor: grabbing; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding: 1rem 1.25rem 0; }
+.controls button { width: auto; }
+.controls p { margin: 0; }
 .departing .stub { animation: tear .6s .05s var(--go) forwards; }
-@keyframes arrive { from { transform: translateX(-32rem); } }
-@keyframes leave { to { transform: translateX(110vw); } }
-@keyframes roll { to { transform: rotate(1080deg); } }
-@keyframes wave { from { transform: rotate(-22deg); } to { transform: rotate(28deg); } }
 @keyframes tear { 30% { transform: translateY(6px) rotate(1.5deg); } to { transform: translateY(70vh) rotate(9deg); } }
 
 /* Pages slide past like carriages */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: slide-out .45s var(--go) both; }
 ::view-transition-new(root) { animation: slide-in .55s var(--stop) both; }
-::view-transition { background: #0B5443; }
+::view-transition { background: #8FB3C5; }
 @keyframes slide-out { to { transform: translateX(-100%); } }
 @keyframes slide-in { from { transform: translateX(100%); } }
 
@@ -206,12 +194,15 @@ a { color: inherit; text-underline-offset: .2em; }
 
 @media (min-width: 52rem) {
   main { padding-top: 2.5rem; }
-  .railway { position: absolute; z-index: -1; left: 0; right: 0; top: 29rem; margin: 0; height: 9rem; }
-  .train { left: max(1.25rem, calc(50vw - 34rem + 1.25rem)); width: min(32rem, calc(100vw - 38rem)); }
-  main:has(.ticket) { display: grid; grid-template-columns: 1fr 30rem; gap: 4rem; align-items: start; }
-  .ticket { margin-top: 0; grid-column: 2; grid-row: 1; }
+  main:has(.ticket) { display: grid; grid-template: auto 1fr / 1fr 30rem; column-gap: 4rem; }
+  /* The track starts at the edge of the screen and the pile leans on the ticket */
+  .railway { grid-column: 1; margin: 1rem -4rem 0 calc(min(0px, 34rem - 50vw) - 1.25rem); }
+  #crash { height: 40rem; margin-top: -15rem; }
+  .controls { padding-left: calc(max(0px, 50vw - 34rem) + 1.25rem); padding-right: 4rem; }
+  .ticket { margin-top: 0; grid-column: 2; grid-row: 1 / 3; align-self: start; }
   .issued { display: grid; grid-template-columns: 30rem 20rem; gap: 4rem; align-items: start; margin-top: 1.5rem; }
-  .intro p { max-width: none; }
+  .intro { position: relative; z-index: 1; }
+.intro p { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

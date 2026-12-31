@@ -3,7 +3,7 @@
 import qrcode from "./qrcode.js";
 
 const WIDTH = 1080, HEIGHT = 1720;
-const PAGE = "#0B5443", PALE = "#FFB3CE", PAPER = "#FFF4F8", INK = "#0A2E26", STAMP = "#C4122F";
+const PAGE = "#8FB3C5", PALE = "#D7E8F9", PAPER = "#FFFFFA", INK = "#000", STAMP = "#B3261E";
 const BIG = 'Anton, Impact, "Arial Narrow", sans-serif';
 const SMALL = "Overpass, Arial, sans-serif";
 const L = 40, R = 1040, T = 40, B = 1680, TEAR = 1270;

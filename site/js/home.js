@@ -1,5 +1,9 @@
 import { localDate } from "./ticket-data.js";
 
+// The train wreck is decoration: tickets still work if it can't run
+let launch = () => {};
+import("./crash.js").then((crash) => { launch = crash.launch; }).catch(() => { document.querySelector(".railway").hidden = true; });
+
 const excuses = [
   "My plant is going through something",
   "I said maybe, which legally means no",
@@ -56,7 +60,8 @@ form.addEventListener("submit", (event) => {
   // Keep empty boxes out of the link
   for (const field of form.elements) if (field.name && !field.value.trim()) field.disabled = true;
   if (still) return form.submit();
-  // Tear off the stub and let the train go first
+  // Tear off the stub and send one more train over the edge
+  launch();
   document.body.classList.add("departing");
   setTimeout(() => form.submit(), 750);
 });
