@@ -1,34 +1,38 @@
 ---
 layout: default
 title: Reserve Your Seat!
+og_title: All aboard the BailTrain!
+description: Catch the train, so you don't have to hang. Free one-way tickets for friends who bail.
 ---
+<header class="intro">
+  <h1>All aboard the BailTrain!</h1>
+  <p class="tagline"><span>Catch the train...</span> <span>So you don't have to hang</span></p>
+</header>
 
-<style>
-    {%include css/input.css%}
-</style>
+<form class="ticket" action="/ticket/" method="GET">
+  <div class="strip dates">
+    <span class="mark" aria-hidden="true">B<sup>T</sup></span>
+    <label>Depart <input type="date" name="depart_date" id="depart_date" required></label>
+    <label>Return <input type="text" name="return_date" value="0001-01-01" readonly tabindex="-1"></label>
+  </div>
 
-<h1>All aboard the BailTrain!</h1>
+  <div class="paper">
+    <label>Name <input type="text" name="name" maxlength="28" placeholder="Who's bailing?" autocomplete="off" autocapitalize="words" enterkeyhint="next" required></label>
+    <label>From <small>the plans</small> <input type="text" name="from" maxlength="32" placeholder="Somewhere" autocomplete="off" enterkeyhint="next"></label>
+    <label>To <small>the better offer</small> <input type="text" name="to" maxlength="32" placeholder="Nowhere" autocomplete="off" enterkeyhint="next"></label>
+  </div>
 
-<div id='title_phrase'>
-    <span>Catch the train...</span><span>So you don't have to hang</span>
-</div>
+  <div class="strip notes">
+    <label for="notes">Notes <small>the excuse</small></label>
+    <button type="button" class="plain" id="suggest">Suggest an excuse</button>
+    <textarea id="notes" name="notes" maxlength="90" rows="2" placeholder="N/A"></textarea>
+  </div>
 
+  <p class="payment">Payment type <b>Friendship</b></p>
 
-<div id='ticket_info'>
-    <form action="/ticket" method="GET">
-        <label for='name'>Name:</label>
-        <input class='name_input' type='text' id='name' name='name'>
-        <label for='depart_date'>Depart:</label>
-        <input type='date' id='depart_date' name='depart_date'>
-        <label for='return_date'>Return:</label>
-        <input type='date' value='0001-01-01' id='return_date' name='return_date' readonly>
-        <label for='departure'>Get Ticket!</label>
-        <input type='submit' id='get_ticket'>
-    </form>
-    <script>
-    // set default date
-    var today = new Date(); //get todays date
-    var ticket_form = document.querySelector('#ticket_info').querySelector('form'); // get the form handle
-    ticket_form.querySelector('#depart_date').setAttribute('value',today.toISOString().substr(0,10)) // set todays date
-    </script>
-</div>
+  <div class="strip stub">
+    <button type="submit">Get ticket</button>
+  </div>
+</form>
+
+<script type="module" src="/js/home.js"></script>

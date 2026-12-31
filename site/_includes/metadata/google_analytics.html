@@ -5,5 +5,6 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-R9TT1KVQ75');
+  // Leave the query string out: it holds the passenger's name and excuse
+  gtag('config', 'G-R9TT1KVQ75', { page_location: location.origin + location.pathname });
 </script>
