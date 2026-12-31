@@ -2,7 +2,7 @@ import { localDate } from "./ticket-data.js";
 
 // The train wreck is decoration: tickets still work if it can't run
 let launch = () => {};
-import("./crash.js").then((crash) => { launch = crash.launch; }).catch(() => { document.querySelector(".railway").hidden = true; });
+import("./crash.js").then((crash) => { launch = crash.launch; }).catch(() => { document.getElementById("yard").hidden = true; });
 
 const excuses = [
   "My plant is going through something",

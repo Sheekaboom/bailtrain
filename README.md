@@ -16,7 +16,7 @@ Everything in `site` is served exactly as it is. There is no build step.
 - `site/classic` is the original 2021 site, kept as it was. The New / Original switch moves between the two.
 - `site/js/ticket-data.js` turns a link into a ticket. Nothing is stored: the link is the ticket.
 - `site/js/draw-ticket.js` draws the picture people save.
-- `site/js/crash.js` is the train wreck on the front page. The physics come from [matter.js](https://brm.io/matter-js/), kept in `site/js/matter.js`.
+- `site/js/crash.js` is the train wreck on the front page. `EVERY` sets how often a train arrives and `limit` how many wrecks stay. The physics come from [matter.js](https://brm.io/matter-js/), kept in `site/js/matter.js`.
 - `site/js/home.js` has the list of suggested excuses. Add more.
 - `art` has the original logo and ticket artwork.
 

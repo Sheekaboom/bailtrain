@@ -1,6 +1,6 @@
-// The end of the line. Trains run off a broken track onto the pile at Nowhere.
-// Tap to send another one, or grab the wreckage and throw it.
-
+// The end of the line. Trains race down a steep track across the bottom of the
+// ticket, run out of rail and land on the pile at Nowhere. The wreckage can be
+// grabbed and thrown.
 const { Bodies, Body, Composite, Constraint, Engine, Events, Query, Sleeping } = window.Matter;
 
 const INK = "#000", PAPER = "#FFFFFA", PALE = "#D7E8F9", RED = "#B3261E", PAGE = "#8FB3C5";
@@ -16,42 +16,65 @@ const random = (low, high) => low + Math.random() * (high - low);
 
 const canvas = document.getElementById("crash");
 const c = canvas.getContext("2d");
-const count = document.getElementById("count");
+const yard = document.getElementById("yard");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let engine, W, H, sky, ratio, car, track, breakAt, ground, limit;
+const SLOPE = (32 * Math.PI) / 180;
+const EVERY = 4500; // a new train this often, in milliseconds
+
+let engine, W, H, ratio, car, end, yardTop, ground, limit;
 let cars = [], loose = [], couplings = [], smoke = [];
 let shake = 0, sent = 0, held = null, running = false, visible = true, before = 0;
 
+// The track is a straight line that ends at "end"
+const trackAt = (x) => end.y - (end.x - x) * Math.tan(SLOPE);
+
 function build() {
-  const box = canvas.getBoundingClientRect();
-  W = box.width;
-  H = box.height;
-  sky = -parseFloat(getComputedStyle(canvas).marginTop) || 0; // room to throw things up behind the headline
-  ratio = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.round(W * ratio);
-  canvas.height = Math.round(H * ratio);
+  const page = document.body.getBoundingClientRect();
+  const place = (element) => {
+    const box = element.getBoundingClientRect();
+    return { left: box.left - page.left, top: box.top - page.top, bottom: box.bottom - page.top, width: box.width };
+  };
+  const ticket = place(document.querySelector(".ticket"));
+  const button = place(document.querySelector(".stub button"));
+  const pile = place(yard);
+
+  W = page.width;
   const w = Math.max(74, Math.min(124, W / 5));
   car = { w, h: w * 0.42, gap: w * 0.09 };
-  track = sky + car.h + 26;
-  breakAt = W * 0.4;
+  // Pass just under the button, then snap partway across the ticket
+  const across = ticket.width * 0.35;
+  end = { x: ticket.left + across, y: button.bottom + car.h * 1.3 + 10 + across * Math.tan(SLOPE) };
+
+  // Cover only the part of the page the trains use
+  const top = Math.max(0, Math.min(trackAt(0) - 140, pile.top - 420));
+  end.y -= top;
+  yardTop = pile.top - top;
+  H = pile.bottom - top;
   ground = H - 10;
-  limit = W < 500 ? 17 : 24;
+  ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.style.top = `${top}px`;
+  canvas.style.height = `${H}px`;
+  canvas.width = Math.round(W * ratio);
+  canvas.height = Math.round(H * ratio);
+  // Enough wrecks to fill under half the yard. Past that, the oldest go.
+  limit = Math.max(10, Math.min(28, Math.floor((W * (H - yardTop) * 0.42) / (car.w * car.h))));
 
   engine = Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
   const wall = { isStatic: true, friction: 0.6 };
   Composite.add(engine.world, [
     Bodies.rectangle(W / 2, ground + 100, W * 3, 200, wall),
-    Bodies.rectangle(W + 100, H / 2 - 1000, 200, H + 3000, wall),
-    Bodies.rectangle(-100, track + 40 + (H - track) / 2, 200, H - track, wall),
+    // Low walls hold the pile in. Anything thrown over them is gone.
+    Bodies.rectangle(W + 100, yardTop + 20 + (H - yardTop) / 2, 200, H - yardTop, wall),
+    Bodies.rectangle(-100, yardTop + 20 + (H - yardTop) / 2, 200, H - yardTop, wall),
   ]);
   Events.on(engine, "collisionStart", ({ pairs }) => pairs.forEach(hit));
 
   cars = []; loose = []; couplings = []; smoke = []; held = null; shake = 0;
   // There have been incidents before
-  const wrecks = W < 500 ? 8 : 11;
+  const wrecks = Math.round(limit * 0.5);
   for (let i = 0; i < wrecks; i++) {
-    const wreck = addCar(random(W * 0.5, W - car.w * 0.6), ground - car.h - i * car.h * 1.3, i % 4 === 0, PAINT[i % PAINT.length]);
+    const wreck = addCar(random(W * 0.45, W - car.w * 0.6), ground - car.h - i * car.h * 1.3, i % 4 === 0, PAINT[i % PAINT.length]);
     Body.setAngle(wreck, random(-1.2, 1.2) + (i % 3 ? 0 : Math.PI));
     wreck.crashed = true;
   }
@@ -69,38 +92,54 @@ function addCar(x, y, nose, paint) {
 }
 
 export function launch() {
-  if (cars.some((body) => body.rail && body.position.x < car.w * 0.6)) return; // wait for the last one to clear the platform
+  if (cars.some((body) => body.rail && body.position.x < car.w)) return; // wait for the last one to get moving
   const paint = PAINT[sent % PAINT.length];
-  const kick = 0.42;
-  const drop = ground - car.h * 2 - track;
-  const range = random(0.22, 0.42) * W;
-  let speed = 2;
-  while (speed < 16) {
-    const up = kick * speed;
-    if ((speed * (up + Math.sqrt(up * up + 2 * GRAVITY * drop))) / GRAVITY >= range) break;
-    speed += 0.1;
+  sent += 1;
+
+  // Leave the rails just fast enough to reach the pile
+  const angle = SLOPE * 0.5;
+  const range = Math.max(car.w * 1.2, random(0.74, 0.9) * W - end.x);
+  const drop = ground - car.h * 2 - end.y;
+  let fast = 3;
+  while (fast < 18) {
+    const down = Math.sin(angle) * fast;
+    const time = (Math.sqrt(down * down + 2 * GRAVITY * drop) - down) / GRAVITY;
+    if (Math.cos(angle) * fast * time >= range) break;
+    fast += 0.1;
   }
-  speed = Math.max(speed, W / 110);
+  const train = { speed: fast * 0.6, fast, angle };
 
   let ahead = null;
+  const start = -(end.x + car.w * 0.7) / Math.cos(SLOPE);
   for (let i = 0; i < 3; i++) {
-    const body = addCar(-car.w * 0.6 - i * (car.w + car.gap), track - car.h / 2, i === 0, paint);
-    body.rail = { speed, kick };
+    const body = addCar(0, 0, i === 0, paint);
+    body.rail = { train, along: start - i * (car.w + car.gap) };
     body.collisionFilter.mask = 0;
+    setOnRail(body);
     if (ahead) {
-      const link = Constraint.create({ bodyA: ahead, bodyB: body, pointA: { x: -car.w / 2, y: car.h * 0.2 }, pointB: { x: car.w / 2, y: car.h * 0.2 }, length: car.gap, stiffness: 0.25, damping: 0.1 });
+      const link = Constraint.create({ bodyA: ahead, bodyB: body, pointA: turned(-car.w / 2, car.h * 0.2), pointB: turned(car.w / 2, car.h * 0.2), length: car.gap, stiffness: 0.25, damping: 0.1 });
       couplings.push(link);
       Composite.add(engine.world, link);
     }
     ahead = body;
   }
-  sent += 1;
-  count.textContent = sent === 1 ? "1 train has arrived at Nowhere." : `${sent} trains have arrived at Nowhere.`;
+
   // Clear the oldest wrecks so there is always room
-  const old = cars.filter((body) => !body.rail && !body.leaving && body !== held?.body);
-  old.slice(0, Math.max(0, cars.filter((body) => !body.leaving).length - limit)).forEach((body) => { body.leaving = true; });
+  const staying = cars.filter((body) => !body.leaving);
+  staying.filter((body) => !body.rail && body !== held?.body)
+    .slice(0, Math.max(0, staying.length - limit))
+    .forEach((body) => { body.leaving = true; });
   cars.forEach((body) => Sleeping.set(body, false));
-  start();
+  run();
+}
+
+const turned = (x, y) => ({ x: x * Math.cos(SLOPE) - y * Math.sin(SLOPE), y: x * Math.sin(SLOPE) + y * Math.cos(SLOPE) });
+
+// "along" is the distance from the break, so it counts up to zero
+function setOnRail(body) {
+  const lift = turned(body.rail.along, -car.h / 2);
+  Body.setAngle(body, SLOPE);
+  Body.setPosition(body, { x: end.x + lift.x, y: end.y + lift.y });
 }
 
 function puff(x, y, amount, size) {
@@ -144,20 +183,31 @@ function addLooseWheels() {
   while (loose.length > 10) Composite.remove(engine.world, loose.shift());
 }
 
+const offScreen = ({ bounds: { min, max } }) => max.x < 0 || min.x > W || max.y < 0 || min.y > H;
+
+function removeCar(body) {
+  Composite.remove(engine.world, body);
+  cars.splice(cars.indexOf(body), 1);
+  for (const link of couplings.filter((one) => one.bodyA === body || one.bodyB === body)) Composite.remove(engine.world, link);
+  couplings = couplings.filter((one) => one.bodyA !== body && one.bodyB !== body);
+}
+
 function step() {
+  const trains = new Set(cars.filter((body) => body.rail).map((body) => body.rail.train));
+  for (const train of trains) train.speed = Math.min(train.fast, train.speed * 1.012);
   for (const body of cars) {
     if (!body.rail) continue;
-    const { speed, kick } = body.rail;
-    if (body.position.x > breakAt - car.w * 0.15) {
+    const { train } = body.rail;
+    body.rail.along += train.speed;
+    setOnRail(body);
+    if (body.rail.along > -car.w * 0.1) {
       body.rail = null;
       body.collisionFilter.mask = 0xffffffff;
-      Body.setVelocity(body, { x: speed, y: -speed * kick });
-      Body.setAngularVelocity(body, random(-0.035, 0.05));
-      puff(breakAt, track, 4, car.h * 0.2);
+      Body.setVelocity(body, { x: Math.cos(train.angle) * train.speed, y: Math.sin(train.angle) * train.speed });
+      Body.setAngularVelocity(body, random(-0.04, 0.03));
+      puff(end.x, end.y, 4, car.h * 0.2);
     } else {
-      Body.setAngle(body, 0);
-      Body.setPosition(body, { x: body.position.x, y: track - car.h / 2 });
-      Body.setVelocity(body, { x: speed, y: -GRAVITY });
+      Body.setVelocity(body, { x: 0, y: -GRAVITY });
       Body.setAngularVelocity(body, 0);
     }
   }
@@ -165,14 +215,21 @@ function step() {
   addLooseWheels();
 
   for (const body of cars) if (body.leaving) body.size -= 0.05;
-  for (const body of [...cars]) {
-    const gone = body.size <= 0 || body.position.y > H + 300 || body.position.x < -car.w * 6 || body.position.y < -3000;
-    if (!gone || body === held?.body) continue;
-    Composite.remove(engine.world, body);
-    cars.splice(cars.indexOf(body), 1);
-    for (const link of couplings.filter((one) => one.bodyA === body || one.bodyB === body)) Composite.remove(engine.world, link);
-    couplings = couplings.filter((one) => one.bodyA !== body && one.bodyB !== body);
+  for (const body of cars) {
+    // More than halfway over the side of the screen: let it go
+    const over = body.position.x > W ? 1 : body.position.x < 0 ? -1 : 0;
+    if (!over || body.rail || body === held?.body) continue;
+    body.collisionFilter.mask = 0;
+    Body.setVelocity(body, { x: over * Math.max(6, Math.abs(body.velocity.x)), y: body.velocity.y });
   }
+  for (const body of [...cars]) {
+    if (!body.rail && body !== held?.body && (body.size <= 0 || offScreen(body))) removeCar(body);
+  }
+  loose = loose.filter((wheel) => {
+    if (!offScreen(wheel)) return true;
+    Composite.remove(engine.world, wheel);
+    return false;
+  });
   for (const s of smoke) { s.x += s.dx; s.y += s.dy; s.dx *= 0.96; s.r *= 1.015; s.life -= 0.022; }
   smoke = smoke.filter((s) => s.life > 0);
   shake = shake < 0.2 ? 0 : shake * 0.86;
@@ -189,30 +246,36 @@ function line(points, width = 3, colour = INK) {
 }
 
 function drawTrack() {
-  const deck = track + 5;
   // Trestle legs
-  for (let x = breakAt - 34; x > -60; x -= 92) {
-    line([[x, deck], [x - 13, ground]], 4);
-    line([[x + 12, deck], [x + 25, ground]], 4);
-    for (let y = deck + 34; y < ground - 20; y += 62) line([[x - 6, y], [x + 18, y + 34]], 2);
+  const apart = W < 700 ? 74 : 132;
+  for (let x = end.x - 22; x > -40; x -= apart) {
+    const top = trackAt(x) + 8;
+    line([[x, top], [x - 9, ground]], 4);
+    line([[x + 12, top + 8], [x + 21, ground]], 4);
+    for (let y = top + 34; y < ground - 30; y += 62) line([[x - 4, y], [x + 16, y + 30]], 2);
   }
-  // Sleepers, the last few coming loose
+  // From here on, x runs along the track and the break is at zero
+  c.save();
+  c.translate(end.x, end.y);
+  c.rotate(SLOPE);
+  const far = -(end.x + 40) / Math.cos(SLOPE);
   c.fillStyle = INK;
-  for (let x = breakAt - 16; x > -20; x -= 19) c.fillRect(x - 5, track + 2, 10, 8);
-  for (const [dx, dy, angle] of [[4, 18, 0.9], [15, 40, 1.9]]) {
+  for (let x = -16; x > far; x -= 19) c.fillRect(x - 5, 2, 10, 8);
+  for (const [x, y, angle] of [[8, 16, 0.9], [24, 34, 1.9]]) {
     c.save();
-    c.translate(breakAt + dx, track + dy);
+    c.translate(x, y);
     c.rotate(angle);
     c.fillRect(-6, -3, 13, 7);
     c.restore();
   }
-  // Rails, bent up where they snapped
-  line([[-5, track + 2], [breakAt - 26, track + 2], [breakAt - 6, track - 3], [breakAt + 9, track - 14]], 4);
-  line([[breakAt - 22, track + 9], [breakAt + 2, track + 13], [breakAt + 10, track + 25]], 3);
+  // Rails, bent where they snapped
+  line([[far, 2], [-26, 2], [-6, -2], [9, -12]], 4);
+  line([[-22, 9], [2, 13], [10, 25]], 3);
+  c.restore();
 }
 
 function drawSign() {
-  const x = W - Math.min(W * 0.2, 130), y = Math.max(track + 34, sky + (H - sky) * 0.36);
+  const x = W - Math.min(W * 0.2, 130), y = yardTop + car.h * 0.9;
   c.font = `${Math.round(car.h * 0.62)}px Anton, Impact, sans-serif`;
   const wide = c.measureText("NOWHERE").width + 26, tall = car.h * 0.95;
   line([[x - wide * 0.3, y], [x - wide * 0.3, ground]], 5);
@@ -325,7 +388,7 @@ function draw() {
 }
 
 // Rests when nothing is moving or the scene is scrolled away
-function start() {
+function run() {
   if (running || !visible) return;
   running = true;
   before = performance.now();
@@ -355,44 +418,55 @@ const under = (point, reach = 0) => {
 };
 
 // A finger on a train moves the train. Anywhere else it scrolls the page as usual.
-canvas.addEventListener("touchstart", (event) => {
+yard.addEventListener("touchstart", (event) => {
   if (event.touches.length === 1 && under(at(event.touches[0]), 6)) event.preventDefault();
 }, { passive: false });
 
 let grabbed = false;
-canvas.addEventListener("pointerdown", (event) => {
+yard.addEventListener("pointerdown", (event) => {
   grabbed = false;
   if (held || event.button) return;
   const point = at(event);
   const body = under(point, event.pointerType === "touch" ? 6 : 0);
   if (!body) return;
   grabbed = true;
-  canvas.setPointerCapture(event.pointerId);
+  yard.setPointerCapture(event.pointerId);
   cars.forEach((one) => Sleeping.set(one, false));
   const link = Constraint.create({ pointA: point, bodyB: body, pointB: { x: point.x - body.position.x, y: point.y - body.position.y }, length: 0, stiffness: 0.12, damping: 0.08 });
   Composite.add(engine.world, link);
-  held = { body, link, id: event.pointerId };
-  canvas.classList.add("holding");
-  start();
+  held = { body, link, id: event.pointerId, trail: [{ ...point, time: event.timeStamp }] };
+  yard.classList.add("holding");
+  run();
 });
-canvas.addEventListener("pointermove", (event) => {
+yard.addEventListener("pointermove", (event) => {
   const point = at(event);
   if (held?.id === event.pointerId) {
-    held.link.pointA = { x: Math.max(8, Math.min(W - 8, point.x)), y: Math.max(8, Math.min(ground - 8, point.y)) };
+    held.link.pointA = { x: point.x, y: Math.min(ground - 8, point.y) };
+    // Slow phones bundle several finger movements into one event
+    const moves = event.getCoalescedEvents?.() ?? [];
+    for (const move of moves.length ? moves : [event]) held.trail.push({ ...at(move), time: move.timeStamp });
+    held.trail = held.trail.filter(({ time }) => event.timeStamp - time < 90);
   } else if (event.pointerType === "mouse") {
-    canvas.classList.toggle("over", Boolean(under(point)));
+    yard.classList.toggle("over", Boolean(under(point)));
   }
 });
 function release(event) {
   if (held?.id !== event.pointerId) return;
   Composite.remove(engine.world, held.link);
+  // Let go with the speed of the finger, so a flick is a proper throw
+  const [first, last] = [held.trail[0], held.trail.at(-1)];
+  if (event.type === "pointerup" && last.time > first.time && event.timeStamp - last.time < 100) {
+    const pace = STEP / Math.max(last.time - first.time, STEP);
+    const x = (last.x - first.x) * pace, y = (last.y - first.y) * pace;
+    const slow = Math.min(1, 45 / Math.max(Math.hypot(x, y), 1));
+    Body.setVelocity(held.body, { x: x * slow, y: y * slow });
+  }
   held = null;
-  canvas.classList.remove("holding");
+  yard.classList.remove("holding");
 }
-canvas.addEventListener("pointerup", release);
-canvas.addEventListener("pointercancel", release);
-canvas.addEventListener("click", () => { if (!grabbed) launch(); });
-document.getElementById("another").addEventListener("click", launch);
+yard.addEventListener("pointerup", release);
+yard.addEventListener("pointercancel", release);
+yard.addEventListener("click", () => { if (!grabbed) launch(); });
 
 // --- opening
 
@@ -402,17 +476,22 @@ document.fonts.load("20px Anton").then(draw).catch(() => {});
 
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
-  if (visible) start();
+  if (visible) run();
 }).observe(canvas);
 
-let width = W;
+let shape = "";
+const measure = () => `${Math.round(document.body.clientWidth)} ${Math.round(yard.offsetTop)} ${yard.offsetHeight}`;
+shape = measure();
 new ResizeObserver(() => {
-  const box = canvas.getBoundingClientRect();
-  if (Math.abs(box.width - width) < 2 && Math.abs(box.height - H) < 2) return;
-  width = box.width;
+  if (shape === measure()) return;
+  shape = measure();
   build();
   draw();
-  start();
-}).observe(canvas);
+  run();
+}).observe(document.querySelector("main"));
 
-if (!still) setTimeout(launch, 500);
+// Trains keep coming for as long as anyone is watching
+if (!still) {
+  setTimeout(launch, 500);
+  setInterval(() => { if (visible && !document.hidden) launch(); }, EVERY);
+}

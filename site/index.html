@@ -43,14 +43,6 @@
   <p class="tagline"><span>Catch the train...</span> <span>So you don't have to hang</span></p>
 </header>
 
-<section class="railway" aria-label="Trains running off a broken track">
-  <canvas id="crash" role="img" aria-label="A train runs off the end of a broken track and lands on a pile of wrecked trains. The sign says Nowhere."></canvas>
-  <div class="controls">
-    <button type="button" class="second" id="another">Send another train</button>
-    <p><span id="count" role="status"></span> Grab one and throw it.</p>
-  </div>
-</section>
-
 <form class="ticket" action="/ticket/" method="GET">
   <div class="strip dates">
     <span class="mark" aria-hidden="true">B<sup>T</sup></span>
@@ -76,6 +68,9 @@
     <button type="submit">Get ticket</button>
   </div>
 </form>
+
+<div id="yard" role="img" aria-label="Trains run down a broken track and land on a pile of wrecked trains. The sign says Nowhere."></div>
+<canvas id="crash" aria-hidden="true"></canvas>
 
 <script src="/js/matter.js"></script>
 <script type="module" src="/js/home.js"></script>
