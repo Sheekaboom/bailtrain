@@ -54,12 +54,14 @@ test("the wallet function says so when it is not set up", async () => {
   delete process.env.WALLET_CERT;
   delete process.env.WALLET_KEY;
   assert.equal((await wallet(new Request(passUrl))).status, 503);
+  assert.deepEqual(await (await wallet(new Request(passUrl + "&check"))).json(), { ready: false });
 });
 
 test("the wallet function returns a train boarding pass", async () => {
   const { cert, key } = fakeSigner();
   process.env.WALLET_CERT = cert.replace(/\r?\n/g, "\\n");
   process.env.WALLET_KEY = key;
+  assert.deepEqual(await (await wallet(new Request(passUrl + "&check"))).json(), { ready: true });
   const response = await wallet(new Request(passUrl));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "application/vnd.apple.pkpass");

@@ -1,0 +1,12 @@
+.switch {
+  display: flex;
+  width: max-content;
+  margin: 1rem 1.25rem 0 auto;
+  border: 2px solid #000;
+  font: 700 1rem/1.2 Overpass, Arial, sans-serif;
+}
+.switch a { padding: .7rem .9rem; background: #FFFFFA; color: #000; text-decoration: none; }
+.switch a[aria-current] { background: #000; color: #FFFFFA; }
+.switch a:hover:not([aria-current]) { background: #D7E8F9; }
+.switch a:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+@media print { .switch { display: none; } }

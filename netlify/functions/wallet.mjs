@@ -3,9 +3,10 @@ import { readTicket } from "../../site/js/ticket-data.js";
 
 export default async function wallet(request) {
   const { WALLET_CERT: cert, WALLET_KEY: key } = process.env;
+  const url = new URL(request.url);
+  if (url.searchParams.has("check")) return Response.json({ ready: Boolean(cert && key) });
   if (!cert || !key) return new Response("Apple Wallet is not set up for this site yet.", { status: 503 });
 
-  const url = new URL(request.url);
   try {
     const body = buildPass(readTicket(url.searchParams), url.origin, { cert, key });
     return new Response(body, {

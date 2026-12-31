@@ -73,9 +73,15 @@ $("flip").addEventListener("click", () => {
 
 $("print").addEventListener("click", () => window.print());
 
-// Only Apple devices can open a Wallet pass
-const wallet = $("wallet");
-if (wallet && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
-  wallet.href += `?${ticketQuery(ticket)}`;
-  wallet.hidden = false;
+// Only Apple devices can open a Wallet pass, and only once the site can sign them
+if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
+  const wallet = $("wallet");
+  fetch(`${wallet.pathname}?check`)
+    .then((response) => response.json())
+    .then(({ ready }) => {
+      if (!ready) return;
+      wallet.search = ticketQuery(ticket);
+      wallet.hidden = false;
+    })
+    .catch(() => {});
 }

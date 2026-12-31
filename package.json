@@ -4,8 +4,7 @@
   "private": true,
   "description": "Joke train tickets for friends who bail",
   "scripts": {
-    "build": "eleventy",
-    "start": "eleventy --serve",
+    "start": "npx serve site",
     "test": "node --test",
     "wallet:request": "node scripts/wallet-request.mjs"
   },
@@ -19,12 +18,8 @@
   },
   "homepage": "https://bailtrain.com",
   "dependencies": {
-    "@11ty/eleventy": "^3.2.0",
-    "@fontsource/anton": "^6.0.2",
-    "@fontsource/overpass": "^6.0.2",
     "node-forge": "^1.7.0",
-    "passkit-generator": "^3.7.2",
-    "qrcode-generator": "^2.0.4"
+    "passkit-generator": "^3.7.2"
   },
   "type": "module"
 }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Ticket - BailTrain</title>
+<meta name="description" content="One way. No refunds. Do not share this with anyone or you may lose your seat on the train.">
+<meta name="theme-color" content="#8FB3C5">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta property="og:title" content="Your BailTrain ticket has been issued">
+<meta property="og:description" content="One way. No refunds. Do not share this with anyone or you may lose your seat on the train.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bailtrain.com/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/switch.css">
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-R9TT1KVQ75"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  // Leave the query string out: it holds the passenger's name and excuse
+  gtag('config', 'G-R9TT1KVQ75', { page_location: location.origin + location.pathname });
+</script>
+
+  </head>
+  <body>
+    <nav class="switch" aria-label="Site version">
+      <a href="/ticket/" aria-current="page">New</a>
+      <a href="/classic/ticket/">Original</a>
+    </nav>
+    <script src="/js/switch.js"></script>
+    <main>
+      <header class="intro">
+  <h1>This is your ticket!</h1>
+  <p>Do not share this with anyone or you may lose your seat on the train</p>
+</header>
+
+<div class="issued">
+  <figure>
+    <img id="front" class="face" width="1080" height="1720" alt="">
+    <img id="back" class="face" width="1080" height="1720" alt="The back of the ticket. It has been intentionally left blank." hidden>
+  </figure>
+
+  <div class="actions">
+    <button type="button" id="save" disabled>Save ticket</button>
+    <a class="button" id="wallet" href="/api/wallet/bailtrain.pkpass" hidden>Add to Apple Wallet</a>
+    <button type="button" class="second" id="send">Send link</button>
+    <button type="button" class="second" id="flip" aria-pressed="false">Flip it over</button>
+    <button type="button" class="second" id="print">Print</button>
+    <p id="status" role="status"></p>
+    <p><a href="/">Get another ticket</a></p>
+  </div>
+</div>
+
+<noscript><p>Tickets are printed by JavaScript, which is turned off in this browser.</p></noscript>
+<script type="module" src="/js/ticket.js"></script>
+
+    </main>
+  </body>
+</html>
