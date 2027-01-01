@@ -1,9 +1,10 @@
 // Draws the ticket on a canvas. The page shows this exact picture, so what you
 // see is what gets saved.
 import qrcode from "./qrcode.js";
+import { palette } from "./palette.js";
 
 const WIDTH = 1080, HEIGHT = 1720;
-const PAGE = "#8FB3C5", PALE = "#D7E8F9", PAPER = "#FFFFFA", INK = "#000", STAMP = "#B3261E";
+let PAGE, PALE, PAPER, INK, STAMP, QUIET;
 const BIG = 'Anton, Impact, "Arial Narrow", sans-serif';
 const SMALL = "Overpass, Arial, sans-serif";
 const L = 40, R = 1040, T = 40, B = 1680, TEAR = 1270;
@@ -14,6 +15,7 @@ export async function loadFonts(text = "") {
 }
 
 function start(canvas) {
+  ({ PAGE, PALE, PAPER, INK, STAMP, QUIET } = palette());
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const c = canvas.getContext("2d");
@@ -92,8 +94,9 @@ function qr(c, text, x, y, size) {
   const quiet = 4;
   const cell = Math.floor(size / (n + quiet * 2));
   const inset = Math.floor((size - cell * n) / 2);
+  // Always black on white, whatever the theme, so it scans
   box(c, x, y, size, size, "#fff");
-  c.fillStyle = INK;
+  c.fillStyle = "#000";
   for (let row = 0; row < n; row++)
     for (let col = 0; col < n; col++)
       if (code.isDark(row, col)) c.fillRect(x + inset + col * cell, y + inset + row * cell, cell, cell);
@@ -207,7 +210,7 @@ export function drawBack(canvas) {
   c.translate(100, 1180);
   c.rotate(-Math.PI / 2);
   c.font = `400 36px ${SMALL}`;
-  c.fillStyle = "#5E6F69";
+  c.fillStyle = QUIET;
   c.fillText("Security Strip 900203940209402934", 0, 0);
   c.restore();
   edges(c);

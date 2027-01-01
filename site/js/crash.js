@@ -1,15 +1,20 @@
 // The end of the line. Trains race down a steep track across the bottom of the
 // ticket, run out of rail and land on the pile at Nowhere. The wreckage can be
 // grabbed and thrown.
+import { palette } from "./palette.js";
+
 const { Bodies, Body, Composite, Constraint, Engine, Events, Query, Sleeping } = window.Matter;
 
-const INK = "#000", PAPER = "#FFFFFA", PALE = "#D7E8F9", RED = "#B3261E", PAGE = "#8FB3C5";
-const PAINT = [
-  { body: PAPER, trim: RED, glass: PAGE },
-  { body: PALE, trim: INK, glass: PAPER },
-  { body: "#22343D", trim: PALE, glass: PAGE },
-  { body: RED, trim: PAPER, glass: PALE },
-];
+let INK, PAPER, SMOKE;
+const PAINT = [{}, {}, {}, {}];
+function readColors() {
+  const now = palette();
+  ({ INK, PAPER, SMOKE } = now);
+  Object.assign(PAINT[0], { body: PAPER, trim: now.STAMP, glass: now.PAGE });
+  Object.assign(PAINT[1], { body: now.PALE, trim: INK, glass: PAPER });
+  Object.assign(PAINT[2], { body: now.DARK, trim: now.PALE, glass: now.PAGE });
+  Object.assign(PAINT[3], { body: now.STAMP, trim: PAPER, glass: now.PALE });
+}
 const STEP = 1000 / 60;
 const GRAVITY = 0.001 * STEP * STEP; // how much a falling car speeds up each step
 const random = (low, high) => low + Math.random() * (high - low);
@@ -379,7 +384,7 @@ function draw() {
   }
   for (const s of smoke) {
     c.globalAlpha = s.life * 0.85;
-    c.fillStyle = PAPER;
+    c.fillStyle = SMOKE;
     c.beginPath();
     c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
     c.fill();
@@ -470,9 +475,12 @@ yard.addEventListener("click", () => { if (!grabbed) launch(); });
 
 // --- opening
 
+readColors();
 build();
 draw();
 document.fonts.load("20px Anton").then(draw).catch(() => {});
+
+addEventListener("themechange", () => { readColors(); draw(); });
 
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;

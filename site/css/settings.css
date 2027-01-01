@@ -1,0 +1,55 @@
+.settings {
+  --s-ink: var(--ink, #000);
+  --s-paper: var(--paper, #FFFFFA);
+  --s-pale: var(--pale, #D7E8F9);
+  position: absolute;
+  z-index: 5;
+  top: .5rem;
+  right: .5rem;
+  color: var(--s-ink);
+  font: 400 1rem/1.25 Overpass, Arial, sans-serif;
+  text-align: left;
+}
+.settings summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  list-style: none;
+  opacity: .6;
+  cursor: pointer;
+  transition: opacity .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.settings summary::-webkit-details-marker { display: none; }
+.settings summary svg { width: 22px; height: 22px; margin: 0; padding: 0; transition: rotate .35s cubic-bezier(.1, .7, .2, 1); }
+.settings summary:hover, .settings summary:focus-visible, .settings[open] summary { opacity: 1; }
+.settings[open] summary svg { rotate: 90deg; }
+.settings div { width: 12.5rem; padding: .5rem 0; border: 2px solid var(--s-ink); background: var(--s-paper); }
+.settings p { margin: 0; padding: .25rem .9rem .35rem; font-weight: 700; }
+.settings button, .settings a {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: .4rem .9rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.settings button:hover, .settings a:hover { background: var(--s-pale); }
+.settings button:active { scale: none; }
+.settings button::before, .settings a::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--s-ink); background: var(--swatch); }
+.settings [aria-pressed="true"]::after, .settings [aria-current]::after { content: "\2713" / ""; margin-left: auto; font-weight: 700; }
+.settings :focus-visible { outline: 3px solid var(--s-ink); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .settings summary svg { transition: none; } }
+@media print { .settings { display: none; } }

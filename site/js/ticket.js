@@ -56,7 +56,24 @@ async function show() {
 
 const finished = (element) => Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
 
-show().catch(() => status("The ticket could not be drawn. Reload the page to try again."));
+// A new theme means new ticket stock, so draw it again without the ceremony
+async function repaint() {
+  const canvas = document.createElement("canvas");
+  drawFront(canvas, ticket, link);
+  const front = await toBlob(canvas);
+  drawBack(canvas);
+  const back = await toBlob(canvas);
+  file = new File([front], fileName, { type: "image/png" });
+  for (const [id, blob] of [["front", front], ["back", back]]) {
+    const old = $(id).src;
+    $(id).src = URL.createObjectURL(blob);
+    URL.revokeObjectURL(old);
+  }
+}
+
+const failed = () => status("The ticket could not be drawn. Reload the page to try again.");
+let drawing = show().catch(failed);
+addEventListener("themechange", () => { drawing = drawing.then(repaint).catch(failed); });
 
 // Opens the phone's share sheet. False means it isn't available, so do something else.
 async function share(data) {
