@@ -1,0 +1,9 @@
+[build]
+  publish = "site"
+  command = "npm test"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"

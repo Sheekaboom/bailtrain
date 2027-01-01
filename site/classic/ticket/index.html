@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Required meta tags -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial_scale=1, minimum-scale=1">
+
+<meta name='description' content="">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" href="/img/icon-32.png">
+
+<!-- Google Analytics -->
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-R9TT1KVQ75"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  // Leave the query string out: it holds the passenger's name
+  gtag('config', 'G-R9TT1KVQ75', { page_location: location.origin + location.pathname });
+</script>
+
+<link rel="stylesheet" href="/css/settings.css">
+<script src="/js/settings.js"></script>
+<title>Your Ticket - BailTrain</title>
+  </head>
+  
+  <style>
+    html{
+    --bg-color:#8FB3C5;
+    background-color:var(--bg-color);
+}
+
+main{
+    margin:5%;
+    display:grid;
+    align-items:center;
+    justify-content:center;
+    grid-template-areas:
+        'header' 
+        'title-phrase'
+        'input'
+        'footer';
+    grid-template-columns: 100%;
+    grid-row-gap:20px;
+}
+
+#title_phrase{
+    font-style:italic;
+    grid-area: title-phrase;
+}
+
+#ticket_info{
+    grid-area: input;
+}
+  </style>
+
+  <body style='visibility:hidden;'>
+  <div id=body_div style='overflow-x:hidden;'>
+
+    <!-- Main Content -->
+    <main role="main">
+      
+<!-- Load QR code library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<h1>This is your Ticket!</h1>
+<h2>Do not share this with anyone or you may lose your seat on the train</h2>
+
+<style>
+    svg {
+    padding: 0 5% 0 5% ;
+    width:90%;
+    max-width:700px;
+    height:auto;
+}
+
+@media print{
+    svg{
+        padding: 0 10px 0 10px;
+        width: auto;
+        max-width:500px;
+        height: auto;
+    }
+}
+</style>
+
+<!-- Container to store qr data (cant seem to get it directly into svg)-->
+<div id='qr_container' style='display:none'></div>
+
+<div id='ticket'>
+
+    <div id='ticket_front'>
+        <!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg width="1250mm" height="750mm" version="1.1" viewBox="0 0 1250 750" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <pattern id="pattern7093" patternTransform="matrix(1.0201 0 0 1.0201 -14.366 -2.6013)" xlink:href="#qr_fill"/>
+  <pattern id="qr_fill" x="713.17" y="129.18" width="150" height="150" patternUnits="userSpaceOnUse">
+   <image id="qr_image" width="150" height="150" xlink:href="data:image/png;base64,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"/>
+  </pattern>
+  <pattern id="qr_fill_stub" x="993.93" y="76.867" width="200" height="200" patternUnits="userSpaceOnUse">
+   <image width="200" height="200" xlink:href="data:image/png;base64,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"/>
+  </pattern>
+ </defs>
+ <g transform="translate(0,453)">
+  <g>
+   <rect y="-398.48" width="920.13" height="286.13" fill="#fffffa"/>
+   <rect x="919.41" y="-451.51" width="329.1" height="748.9" fill="#d7e8f9" stroke-width="0"/>
+   <rect x=".89352" y="64.167" width="918.51" height="51.405" fill="#fffffa"/>
+   <rect x="2.9532e-14" y="115.57" width="919.41" height="181.82" fill="#d7e8f9" stroke-width="0"/>
+   <rect x="1.4904" y="-451.51" width="917.75" height="53.033" fill="#d7e8f9" stroke-width="0"/>
+  </g>
+  <g>
+   <path d="m919.41-440.66v724.83" fill="none" stroke="#000" stroke-dasharray="18,18" stroke-dashoffset="1.5" stroke-width="3"/>
+   <path d="m-0.015736-398.48h904.13 15.119" fill="none" stroke="#000" stroke-width="3"/>
+   <rect x=".89352" y="-112.73" width="916.83" height="176.89" fill="#d7e8f9" stroke-width="0"/>
+  </g>
+  <g fill="none" stroke="#000">
+   <g>
+    <path d="m0.89352-112.73 919.24 0.37798" stroke-width="3"/>
+    <path d="m917.73 64.167h-916.59" stroke-width="2.9957"/>
+    <path d="m920.37 115.57h-919.62" stroke-width="2.9963"/>
+    <path d="m131.54 115.57v179.92h-1.5119"/>
+   </g>
+   <rect x="1.4904" y="-451.51" width="1247" height="747.02" stroke-dashoffset="5.6693" stroke-linecap="square" stroke-linejoin="bevel" stroke-width="2.9808"/>
+  </g>
+  <g fill="#000000" letter-spacing="0px" word-spacing="0px">
+   <g font-family="monospace" font-size="28.222px">
+    <text x="323.61102" y="-431.5769" stroke-width=".26458" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="323.61102" y="-431.5769" font-family="Arial" font-size="22.578px" stroke-width=".26458">Depart</tspan></text>
+    <text id="return_date" x="708.44781" y="-410.75485" stroke-width=".1" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="708.44781" y="-410.75485" rotate="0 0 0 0 0 0 0 0 0 0 0" font-family="Impact" font-size="42.333px" letter-spacing="-2.1167px" stroke-width=".1" style="line-height:1">0000-00-00</tspan></text>
+    <text x="640.16833" y="-433.07117" stroke-width=".26458" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="640.16833" y="-433.07117" font-family="Arial" font-size="22.578px" stroke-width=".26458">Return</tspan></text>
+    <text id="depart_date" x="391.09561" y="-410.31268" stroke-width=".1" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="391.09561" y="-410.31268" rotate="0 0 0 0 0 0 0 0 0 0 0" font-family="Impact" font-size="42.333px" letter-spacing="-2.1167px" stroke-width=".1" style="line-height:1">0000-00-00</tspan></text>
+    <g stroke-width=".26458">
+     <text x="43.914528" y="-364.66858" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="43.914528" y="-364.66858" font-family="Arial" font-size="22.578px" stroke-width=".26458">Name</tspan></text>
+     <text x="43.914536" y="-295.87692" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="43.914536" y="-295.87692" font-family="Arial" font-size="22.578px" stroke-width=".26458">From</tspan></text>
+     <text x="42.40263" y="-223.30548" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="42.40263" y="-223.30548" font-family="Arial" font-size="22.578px" stroke-width=".26458">To</tspan></text>
+    </g>
+   </g>
+   <g font-family="Impact">
+    <text id="name" transform="scale(.81847 1.2218)" x="20.635881" y="-259.48172" font-size="32.113px" stroke-width=".30106" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="20.635881" y="-259.48172" font-size="48.169px" stroke-width=".30106">JOHN DOE</tspan></text>
+    <text id="from" transform="scale(.73666 1.3575)" x="19.160776" y="-182.82059" font-size="28.903px" stroke-width=".27096" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="19.160776" y="-182.82059" font-size="43.354px" stroke-width=".27096">SOMEWHERE (SWH)</tspan></text>
+    <text id="to" transform="scale(.77646 1.2879)" x="23.313574" y="-136.91566" font-size="29.514px" stroke-width=".2767" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="23.313574" y="-136.91566" font-size="44.272px" stroke-width=".2767">NOWHERE (NWH)</tspan></text>
+   </g>
+   <g font-size="28.222px" stroke-width=".26458">
+    <text x="535.87103" y="-319.46814" font-family="monospace" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="535.87103" y="-319.46814" font-family="Arial" font-size="22.578px" stroke-width=".26458">Seat #</tspan></text>
+    <text x="533.95203" y="-236.18109" font-family="monospace" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="533.95203" y="-236.18109" font-family="Arial" font-size="22.578px" stroke-width=".26458">Ticket #</tspan></text>
+    <text id="seat" x="612.46021" y="-306.1481" font-family="Impact" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="612.46021" y="-306.1481" font-size="42.333px" stroke-width=".26458">27D</tspan></text>
+    <text id="ticket_number" x="612.12207" y="-224.18488" font-family="Impact" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="612.12207" y="-224.18488" font-size="42.333px" stroke-width=".26458">000000-00</tspan></text>
+    <text x="45.068939" y="-80.587196" font-family="monospace" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="45.068939" y="-80.587196" font-family="Arial" font-size="22.578px" stroke-width=".26458">Notes</tspan></text>
+   </g>
+  </g>
+  <g>
+   <flowRoot fill="black" font-family="Impact" font-size="160px" letter-spacing="0px" word-spacing="0px" writing-mode="lr" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><flowRegion font-size="160px"><rect x="400" y="1314.6" width="3068.6" height="640"/></flowRegion><flowPara/></flowRoot>
+   <text x="43.55703" y="146.19853" fill="#000000" font-family="monospace" font-size="28.222px" letter-spacing="0px" stroke-width=".26458" word-spacing="0px" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="43.55703" y="146.19853" font-family="Arial" font-size="22.578px" stroke-width=".26458">Cost</tspan></text>
+   <rect id="qr_code" x="713.17" y="129.18" width="153.02" height="153.02" fill="url(#pattern7093)" stroke="#000" stroke-dashoffset="5.6693" stroke-linecap="square" stroke-linejoin="bevel" stroke-width=".10201"/>
+  </g>
+  <rect id="qr_code_stub" x="993.93" y="76.867" width="199.87" height="199.87" fill="url(#qr_fill_stub)" stroke="#000" stroke-dashoffset="5.6693" stroke-linecap="square" stroke-linejoin="bevel" stroke-width=".13324"/>
+  <g fill="#000000" letter-spacing="0px" word-spacing="0px">
+   <g font-family="Impact" font-size="28.222px" stroke-width=".26458">
+    <text x="169.33334" y="292.08627" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="169.33334" y="292.08627" font-family="Arial" font-size="8.4667px" stroke-width=".26458">unreadable text unreadable text unreadable text and on and on and on</tspan></text>
+    <text x="656.10114" y="292.73743" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="656.10114" y="292.73743" font-family="Arial" font-size="8.4667px" stroke-width=".26458">Usually you should read this, but here it is a waste of time...</tspan></text>
+    <text id="cost" x="24.329269" y="197.31615" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="24.329269" y="197.31615" font-size="42.333px" stroke-width=".26458">10.00</tspan></text>
+    <text id="cost_na" x="24.103363" y="247.20901" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="24.103363" y="247.20901" font-size="42.333px" stroke-width=".26458">N/A</tspan></text>
+   </g>
+   <text x="42.990067" y="96.305672" font-family="monospace" font-size="28.222px" stroke-width=".26458" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="42.990067" y="96.305672" font-family="Arial" font-size="22.578px" stroke-width=".26458">Payment Type</tspan></text>
+   <text id="payment_type" transform="scale(.8913 1.122)" x="218.92299" y="98.975502" font-family="Impact" font-size="28.426px" stroke-width=".2665" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="218.92299" y="98.975502" font-size="42.639px" stroke-width=".2665">FRIENDSHIP</tspan></text>
+   <g font-family="monospace">
+    <g font-size="28.222px" stroke-width=".26458">
+     <text x="935.58087" y="-336.09909" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="935.58087" y="-336.09909" font-family="Arial" font-size="22.578px" stroke-width=".26458">Name</tspan></text>
+     <text x="938.03772" y="-216.65862" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="938.03772" y="-216.65862" font-family="Arial" font-size="22.578px" stroke-width=".26458">From</tspan></text>
+     <text x="940.73157" y="-70.00386" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="940.73157" y="-70.00386" font-family="Arial" font-size="22.578px" stroke-width=".26458">To</tspan></text>
+     <text x="1176.7501" y="-335.9668" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1176.7501" y="-335.9668" font-family="Arial" font-size="22.578px" stroke-width=".26458">Cost</tspan></text>
+     <text x="1159.8805" y="-277.0025" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1159.8805" y="-277.0025" font-family="Arial" font-size="22.578px" stroke-width=".26458">Seat #</tspan></text>
+     <text x="1156.6764" y="-217.25787" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1156.6764" y="-217.25787" font-family="Arial" font-size="22.578px" stroke-width=".26458">Depart</tspan></text>
+     <text x="1160.3893" y="-150.13483" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1160.3893" y="-150.13483" font-family="Arial" font-size="22.578px" stroke-width=".26458">Return</tspan></text>
+    </g>
+    <text id="depart_date_stub" transform="scale(.81519 1.2267)" x="1374.746" y="-141.1098" font-size="23.006px" stroke-width=".081519" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1374.746" y="-141.1098" rotate="0 0 0 0 0 0 0 0 0 0 0" font-family="Impact" font-size="34.51px" letter-spacing="-1.7255px" stroke-width=".081519" style="line-height:1">0000-00-00</tspan></text>
+   </g>
+   <text id="seat_stub" x="1186.6459" y="-239.30391" font-family="Impact" font-size="28.222px" stroke-width=".26458" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1186.6459" y="-239.30391" font-size="42.333px" stroke-width=".26458">27D</tspan></text>
+   <text id="cost_stub" x="1158.032" y="-295.56479" font-family="Impact" font-size="28.222px" stroke-width=".26458" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1158.032" y="-295.56479" font-size="42.333px" stroke-width=".26458">10.00</tspan></text>
+   <text id="return_date_stub" transform="scale(.81519 1.2267)" x="1373.8187" y="-91.810219" font-family="monospace" font-size="23.006px" stroke-width=".081519" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1373.8187" y="-91.810219" rotate="0 0 0 0 0 0 0 0 0 0 0" font-family="Impact" font-size="34.51px" letter-spacing="-1.7255px" stroke-width=".081519" style="line-height:1">0000-00-00</tspan></text>
+   <text id="from_stub" transform="scale(.78732 1.2701)" x="1180.0907" y="-128.09628" font-family="Impact" font-size="42px" stroke-width=".2625" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1180.0907" y="-128.09628">SOMEWHERE</tspan><tspan x="1180.0907" y="-75.596146">(SWH)</tspan></text>
+   <text transform="scale(.78732 1.2701)" x="1180.8989" y="-11.442315" font-family="Impact" font-size="42px" stroke-width=".2625" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1180.8989" y="-11.442315">NOWHERE </tspan><tspan x="1180.8989" y="41.057827">(NWH)</tspan></text>
+   <g font-size="28.222px" stroke-width=".26458">
+    <text x="1050.9723" y="-388.67239" font-family="Constantia" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="1050.9723" y="-388.67239" dy="0 -11.109993" font-size="50.8px" stroke-width=".26458">BT</tspan></text>
+    <text x="27.115089" y="-402.84662" font-family="Constantia" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="27.115089" y="-402.84662" dy="0 -11.109993" font-size="50.8px" stroke-width=".26458">BT</tspan></text>
+    <text x="218.02692" y="206.67471" font-family="monospace" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="218.02692" y="206.67471" font-family="Arial" font-size="22.578px" stroke-width=".26458">This space has been intentionally left blank.</tspan></text>
+   </g>
+  </g>
+  <rect x="1044.2" y="-443.38" width="77.107" height="65.012" fill="none" stroke="#000" stroke-dashoffset="5.6693" stroke-linecap="square" stroke-linejoin="bevel" stroke-width="2"/>
+  <text id="notes" x="16.630951" y="-25.035728" fill="#000000" font-family="Constantia" font-size="28.222px" letter-spacing="0px" stroke-width=".26458" word-spacing="0px" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="16.630951" y="-25.035728" font-family="Impact" font-size="42.333px" stroke-width=".26458">N/A</tspan></text>
+  <text id="name_stub" x="922.2619" y="-301.71429" fill="#000000" font-family="Constantia" font-size="28.222px" letter-spacing="0px" stroke-width=".26458" word-spacing="0px" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="922.2619" y="-301.71429" font-family="Impact" font-size="42.333px" stroke-width=".26458">JOHN DOE</tspan></text>
+ </g>
+</svg>
+
+    </div>
+
+    <br>
+    <hr>
+    <br>
+
+    <div id='ticket_back'>
+        <!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg width="1250mm" height="750mm" version="1.1" viewBox="0 0 1250 750" xmlns="http://www.w3.org/2000/svg">
+ <g transform="translate(0,453)">
+  <rect id="outline" y="-452.9" width="1250" height="750" fill="#fffffa" stroke="#000" stroke-dashoffset="5.6693" stroke-linecap="square" stroke-linejoin="bevel" stroke-width="3"/>
+  <text x="263.07141" y="-106.67857" fill="#000000" font-family="Constantia" font-size="28.222px" letter-spacing="0px" stroke-width=".26458" word-spacing="0px" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="263.07141" y="-106.67857" font-family="Arial" stroke-width=".26458">Intentionally left blank.</tspan></text>
+  <text transform="matrix(0 -1.419 .70474 0 0 0)" x="-129.95734" y="57.981827" fill="#000000" font-family="Constantia" font-size="24.045px" letter-spacing="0px" stroke-width="0" word-spacing="0px" style="font-feature-settings:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;line-height:1.25" xml:space="preserve"><tspan x="-129.95734" y="57.981827" fill="#cccccc" font-family="Arial" stroke-width="0">Security Strip 900203940209402934</tspan></text>
+ </g>
+</svg>
+
+    </div>
+    
+</div>
+
+<script>
+// lets load and write our url params
+// first get the url parameters
+const url_param_string = window.location.search;
+const url_params = new URLSearchParams(url_param_string);
+//now lets set the corresponding ticket parameters
+// set the names
+const name = url_params.get("name").toUpperCase()
+document.querySelector('[id="name"]').firstElementChild.textContent = name;
+document.querySelector('[id="name_stub"]').firstElementChild.textContent = name.replace(' ','\n');
+// depart date
+dep_date = url_params.get("depart_date");
+document.querySelector('[id="depart_date"]').firstElementChild.textContent = dep_date
+document.querySelector('[id="depart_date_stub"]').firstElementChild.textContent = dep_date
+// return date
+const ret_date = url_params.get('return_date');
+document.querySelector('[id="return_date"]').firstElementChild.textContent = ret_date;
+document.querySelector('[id="return_date_stub"]').firstElementChild.textContent = url_params.get("ret_date");
+
+// Update the QR codes. This has some weirdness to get it into SVG
+var qr_container = document.getElementById("qr_container")
+var qr_code = new QRCode(qr_container, {
+	text: window.location.href,
+	colorDark : "#000000",
+	colorLight : "#ffffff",
+	correctLevel : QRCode.CorrectLevel.L
+});
+var qr_img_src = qr_code._oDrawing._elCanvas.toDataURL("image/png") // get the image source from the canvas (base64)
+qr_code_pattern = document.getElementById('qr_fill');
+qr_code_pattern.getElementsByTagName('image')[0].setAttribute('xlink:href',qr_img_src);
+qr_code_pattern_stub = document.getElementById('qr_fill_stub')
+qr_code_pattern_stub.getElementsByTagName('image')[0].setAttribute('xlink:href',qr_img_src);
+
+/*
+fill_svg_rect_image = (function(href,id,rect_node,svg_parent){ //create a pattern and fill a <rect> with it
+    rw = rect_node.getAttribute('width');rh = rect_node.getAttribute('height');
+    rx = rect_node.getAttribute('x');ry = rect_node.getAttribute('y');
+    pattern = document.createElement('pattern');
+    pattern_attrs = {'x':rx,'y':ry,'width':rw,'height':rh,"patternUnits":"userSpaceOnUse",'id':id};
+    for (attr in pattern_attrs){pattern_attrs.setAttribute(attr,pattern_attrs[attr])}; //set pattern attributes
+    image = document.createELemet('image');
+    image_attrs = {'x':rx,'y':ry,'xlink:href':href,"preserveAspectRatio":"true"};
+    for (attr in image_attrs){image_attrs.setAttribute(attr,image_attrs[attr])}; // set image attribute
+    // add image as child
+    pattern.appendChild(image);
+    // add the pattern to the defs
+    defs = svg_parent.getElementsByTagName('defs');
+    defs.appendChild(pattern);
+    // now lets fill the rect with the pattern
+    rect_node.setAttribute('fill','url(#'+id+')');
+})*/
+</script>
+</div>
+    </main>
+    
+    <!-- Autofilled footer -->
+     
+    
+  </div>
+  </body>
+
+  <html-foot>
+    <script>
+document.querySelector('body').style.visibility='visible';
+</script>
+  </html-foot>
+
+</html>

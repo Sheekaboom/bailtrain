@@ -1,0 +1,264 @@
+@font-face { font-family: Anton; src: url(/fonts/anton-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Anton; src: url(/fonts/anton.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Overpass; src: url(/fonts/overpass.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Overpass; src: url(/fonts/overpass-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --page: #8FB3C5;
+  --pale: #D7E8F9;
+  --paper: #FFFFFA;
+  --ink: #000;
+  --placeholder: #5D6A70;
+  --quiet: #34444C;
+  --hover: #26343B;
+  --stamp: #B3261E;
+  --dark-car: #22343D;
+  --smoke: #FFFFFA;
+  --big: Anton, Impact, "Arial Narrow", sans-serif;
+  --line: 2px solid var(--ink);
+  --go: cubic-bezier(.6, 0, .9, .4);
+  --stop: cubic-bezier(.1, .7, .2, 1);
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --page: #121C26;
+  --pale: #2A4054;
+  --paper: #1B2A38;
+  --ink: #EEF4F8;
+  --placeholder: #94A7B5;
+  --quiet: #C3D0DA;
+  --hover: #C3D0DA;
+  --stamp: #FF7A6B;
+  --dark-car: #4C6C86;
+  --smoke: #8FA3B2;
+}
+
+[data-theme="pink"] {
+  --page: #FFB3CE;
+  --pale: #FFDCE8;
+  --paper: #FFF7FA;
+  --ink: #0B3D31;
+  --placeholder: #5C7169;
+  --quiet: #2F5549;
+  --hover: #145A49;
+  --stamp: #C4122F;
+  --dark-car: #1A6B57;
+  --smoke: #FFF7FA;
+}
+
+[data-theme="yellow"] {
+  --page: #FFD23F;
+  --pale: #FFEB9C;
+  --paper: #FFFDF2;
+  --ink: #1C1A12;
+  --placeholder: #6B6650;
+  --quiet: #4A4634;
+  --hover: #423E2C;
+  --stamp: #B3261E;
+  --dark-car: #2F4A7A;
+  --smoke: #FFFDF2;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  overflow-x: clip;
+  font: 1.0625rem/1.45 Overpass, Arial, sans-serif;
+  transition: background-color .3s;
+}
+
+main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 3rem;
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(2.75rem, 11vw, 5.5rem)/1.08 var(--big);
+  text-wrap: balance;
+}
+
+.intro p { margin: .75rem 0 0; max-width: 34ch; font-size: 1.25rem; }
+.intro .tagline { font: italic 1.5rem/1.3 Georgia, serif; }
+.tagline span { display: block; }
+.tagline span + span { padding-left: 1.5em; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+button, .button {
+  display: block;
+  width: 100%;
+  padding: .8rem 1rem;
+  border: var(--line);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 1.375rem/1.25 var(--big);
+  letter-spacing: .01em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, scale .2s var(--stop);
+}
+button:hover, .button:hover { background: var(--hover); }
+button:active, .button:active { scale: .97; }
+button:disabled { opacity: .5; cursor: default; }
+button.second { background: var(--paper); color: var(--ink); }
+button.second:hover { background: var(--pale); }
+button.plain:hover { background: none; text-decoration-thickness: 3px; }
+button.plain {
+  width: auto;
+  padding: .5rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1rem/1.2 Overpass, Arial, sans-serif;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+/* The order form is a blank ticket */
+.ticket { margin-top: 2rem; border: var(--line); background: var(--paper); color: var(--ink); }
+.ticket > * + * { border-top: var(--line); }
+.strip { background: var(--pale); }
+.ticket label { display: block; }
+.ticket small { font-size: .9375rem; color: var(--quiet); }
+.ticket small::before { content: "("; }
+.ticket small::after { content: ")"; }
+
+.ticket input, .ticket textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: .1rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 1.875rem/1.35 var(--big);
+  text-transform: uppercase;
+  appearance: none;
+}
+.ticket ::placeholder { color: var(--placeholder); opacity: 1; }
+.ticket input:focus, .ticket textarea:focus { outline: 0; box-shadow: 0 3px 0 var(--ink); }
+.ticket input, .ticket textarea { transition: box-shadow .15s; }
+.ticket input[readonly] { border-bottom-color: transparent; box-shadow: none; }
+
+.dates { display: grid; grid-template-columns: auto 1.2fr 1fr; gap: 1rem; align-items: center; padding: .6rem 1rem; }
+.ticket .dates input { height: 2.25rem; font-size: 1.25rem; text-align: left; }
+.dates input::-webkit-date-and-time-value { text-align: left; }
+.mark { font: 400 2.5rem/1 var(--big); }
+.mark sup { font-size: 1em; line-height: 0; vertical-align: .2em; }
+
+.paper { display: grid; gap: 1.1rem; padding: 1rem 1rem 1.4rem; }
+.notes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: .5rem 1rem 1.2rem; }
+.ticket textarea { font-size: 1.5rem; resize: none; }
+.payment { margin: 0; padding: .5rem 1rem; }
+.payment b { margin-left: .4em; font: 400 1.375rem/1 var(--big); text-transform: uppercase; }
+
+.ticket .stub { position: relative; padding: 1.75rem 1.5rem; border-top: 2px dashed var(--ink); }
+.stub::before, .stub::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 13px;
+  height: 24px;
+  border: var(--line);
+  background: var(--page);
+}
+.stub::before { left: -2px; border-left: 0; border-radius: 0 13px 13px 0; }
+.stub::after { right: -2px; border-right: 0; border-radius: 13px 0 0 13px; }
+
+/* The end of the line. The canvas is laid over the page and sized by crash.js */
+body { position: relative; }
+main:has(#yard) { padding-bottom: 0; }
+.ticket .stub { padding-bottom: 10rem; }
+#yard { height: 19rem; margin: 0 -1.25rem; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#yard.over { cursor: grab; }
+#yard.holding { cursor: grabbing; }
+#crash { position: absolute; left: 0; width: 100%; pointer-events: none; }
+.departing .stub { animation: tear .6s .05s var(--go) forwards; }
+@keyframes tear { 30% { transform: translateY(6px) rotate(1.5deg); } to { transform: translateY(70vh) rotate(9deg); } }
+
+/* Pages slide past like carriages */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: slide-out .45s var(--go) both; }
+::view-transition-new(root) { animation: slide-in .55s var(--stop) both; }
+::view-transition { background: var(--page); }
+@keyframes slide-out { to { transform: translateX(-100%); } }
+@keyframes slide-in { from { transform: translateX(100%); } }
+
+/* The finished ticket comes out of a slot, then gets stamped */
+.issued { margin-top: 1.5rem; }
+.printer { position: relative; margin: 0; perspective: 1400px; }
+.printer::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--ink);
+}
+.printer:has(.ready)::before { opacity: 0; transition: opacity .4s; }
+.printer:not(:has(.ready)) { clip-path: inset(0 -4rem); overflow: clip; }
+.card {
+  position: relative;
+  aspect-ratio: 1080 / 1720;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--lean-x, 0deg)) rotateY(calc(var(--lean-y, 0deg) + var(--turn, 0deg)));
+  transition: transform .6s var(--stop);
+  cursor: pointer;
+}
+.card.flipped { --turn: 180deg; }
+.card:not(.printing, .ready) { visibility: hidden; }
+.card.printing { animation: feed 1.5s .15s linear both; pointer-events: none; }
+.face, .stamp { position: absolute; inset: 0; display: block; width: 100%; height: 100%; backface-visibility: hidden; }
+#back { transform: rotateY(180deg); }
+.stamp { transform-origin: 74.6% 68.4%; animation: stamp .32s cubic-bezier(.5, 0, .9, .5) both; }
+@keyframes feed {
+  0% { transform: translateY(-100%); }
+  22% { transform: translateY(-76%); } 30% { transform: translateY(-76%); }
+  52% { transform: translateY(-46%); } 60% { transform: translateY(-46%); }
+  100% { transform: none; }
+}
+@keyframes stamp { from { transform: scale(3) rotate(14deg); opacity: 0; } 60% { opacity: 1; } }
+.actions { display: grid; gap: .75rem; margin-top: 1rem; }
+.actions p { margin: 0; }
+#status:empty { display: none; }
+a { color: inherit; text-underline-offset: .2em; }
+
+@media (min-width: 52rem) {
+  main { padding-top: 4rem; }
+  main:has(.ticket) { display: grid; grid-template: auto 1fr auto / 1fr 30rem; column-gap: 4rem; }
+  .ticket .stub { padding-bottom: 13.5rem; }
+  #yard { grid-column: 1 / 3; grid-row: 3; height: 20rem; margin: 0 calc(min(0px, 34rem - 50vw) - 1.25rem); }
+  .ticket { margin-top: 0; grid-column: 2; grid-row: 1 / 3; align-self: start; }
+  .issued { display: grid; grid-template-columns: 30rem 20rem; gap: 4rem; align-items: start; margin-top: 1.5rem; }
+  .intro p { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  @view-transition { navigation: none; }
+}
+
+@media print {
+  @page { margin: 1cm; }
+  body { background: none; }
+  main { padding: 0; }
+  .intro, .actions, .stamp, .printer::before { display: none; }
+  .issued { display: block; margin: 0; }
+  .card { aspect-ratio: auto; transform: none; transition: none; }
+  .face { position: static; width: auto; height: 24cm; margin: 0 auto; transform: none !important; }
+  #back { break-before: page; }
+}
