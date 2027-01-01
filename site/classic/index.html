@@ -19,7 +19,7 @@
   gtag('js', new Date());
 
   // Leave the query string out: it holds the passenger's name
-  gtag('config', 'G-R9TT1KVQ75', { page_location: location.origin + location.pathname });
+  gtag('config', 'G-R9TT1KVQ75', { page_location: location.origin + location.pathname, page_referrer: document.referrer.split("?")[0] });
 </script>
 
 <link rel="stylesheet" href="/css/settings.css">
